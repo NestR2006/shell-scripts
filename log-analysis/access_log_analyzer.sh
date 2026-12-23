@@ -108,6 +108,41 @@ classify_ip_activity() {
     ' "$log_file"
 }
 
+top_urls() {
+    limit="${1:-10}"
+    awk '
+        NF > 0 {
+            path=$7
+            paths[path]++
+        };
+        END{
+            for (path in paths){
+                printf("%d\t %s\t \n", paths[path], path)
+            }
+        }
+    ' $log_file | 
+        sort -k1,1nr -k2,2 |
+        head -n "$limit"
+}
+
+methods() {
+    limit="${1:-10}"
+    awk '
+        NF > 0{
+            method=$6
+            gsub(/"/, "", method)
+            methods[method]++
+        };
+        END{
+            for(method in methods){
+                printf("%d\t %s\t \n", methods[method], method)
+            }
+        }
+    ' $log_file |
+        sort -k1,1nr -k2,2 |
+        head -n "$limit"
+}
+
 case "$command" in
 
     count)
@@ -140,6 +175,17 @@ case "$command" in
     classify)
         classify_ip_activity
         ;;
+
+    top-urls)
+        limit="${3:-10}"
+        top_urls "$limit"
+        ;;
+
+    methods)
+        limit="${3:-10}"
+        methods "$limit"
+        ;;
+    
 
     *)
         echo "Unknown command: $command" >&2
