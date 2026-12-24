@@ -138,3 +138,42 @@ response_size() {
         }
     ' "$log_file"
 }
+
+ip_stats() {
+    local ip_address="${1:?не указан IP}"
+
+    awk -v ip="$ip_address" '
+        $1 == ip {
+            requests++
+
+            if ($9 >= 200 && $9 < 300)      successful++
+            else if ($9 >= 300 && $9 < 400) redirects++
+            else if ($9 >= 400 && $9 < 500) client_errors++
+            else if ($9 >= 500 && $9 < 600) server_errors++
+
+            if (first_request == "")
+                first_request = substr($4, 2)
+
+            last_request = substr($4, 2)
+
+            method=$6
+            gsub(/"/, "", method)
+            methods[method]=0
+        }
+        END {
+            printf("IP:\t%s\t\n", ip)
+            printf ("Total requests:\t%d\n", requests)
+            printf ("Successful:\t%d\n", successful)
+            printf ("Redirects:\t%d\n", redirects)
+            printf ("Client errors:\t%d\n", client_errors)
+            printf ("Server errors:\t%d\n", server_errors)
+            printf ("Methods:\t")
+            for (method in methods){
+                printf ("%s ", method)
+            }
+            printf ("\t \n")
+            printf ("First request:\t%s\n", first_request)
+            printf ("Last request:\t%s\n", last_request)
+        }
+    ' "$log_file"
+}

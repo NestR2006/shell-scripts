@@ -69,6 +69,10 @@ case "$command" in
         response_size
         ;;
 
+    ip-stats)
+        ip_stats "${3:-}"
+        ;;
+
     help)
         show_help
         ;;
