@@ -8,6 +8,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$SCRIPT_DIR/modules/statistics.sh"
 source "$SCRIPT_DIR/modules/security.sh"
 source "$SCRIPT_DIR/modules/help.sh"
+source "$SCRIPT_DIR/modules/monitoring.sh"
 
 
 if [[ "$command" == "--help" ]]; then
@@ -70,12 +71,17 @@ case "$command" in
         ;;
 
     ip-stats)
-        ip_stats "${3:-}"
+        ip_stats "${3}"
         ;;
 
     help)
         show_help
         ;;
+
+    monitor)
+        monitor_errors "${3:-10}"
+        ;;
+
 
     *)
         echo "Unknown command: $command" >&2
